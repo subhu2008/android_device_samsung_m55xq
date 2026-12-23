@@ -7,8 +7,8 @@
 
 LOCAL_PATH := device/samsung/m55xq
 
-# API levels
-PRODUCT_SHIPPING_API_LEVEL := 34
+# API levels (matches ro.board.api_level=31 / ro.vendor.api_level=31; twrp-12.1 max SDK is 32)
+PRODUCT_SHIPPING_API_LEVEL := 31
 
 # Dynamic
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
