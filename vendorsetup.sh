@@ -10,12 +10,14 @@ export ALLOW_MISSING_DEPENDENCIES=true
 FDEVICE="taro"
 
 fox_get_target_device() {
-local chkdev=$(echo "$BASH_SOURCE" | grep -w $FDEVICE)
+local chkdev=$(echo "$BASH_SOURCE" | grep -w "$FDEVICE" || true)
 	if [ -n "$chkdev" ]; then
 		FOX_BUILD_DEVICE="$FDEVICE"
 	else
-		chkdev=$(set | grep BASH_ARGV | grep -w $FDEVICE)
-		[ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
+		chkdev=$(set | grep BASH_ARGV | grep -w "$FDEVICE" || true)
+		if [ -n "$chkdev" ]; then
+			FOX_BUILD_DEVICE="$FDEVICE"
+		fi
 	fi
 }
 
@@ -43,7 +45,7 @@ export FOX_USE_SED_BINARY=1
 export FOX_RECOVERY_INSTALL_PARTITION=/dev/block/by-name/recovery
 export FOX_RECOVERY_SYSTEM_PARTITION=/dev/block/mapper/system
 export FOX_RECOVERY_VENDOR_PARTITION=/dev/block/mapper/vendor
-export FOX_TARGET_DEVICES=“m55xq”
+export FOX_TARGET_DEVICES="m55xq"
 
 	# Let's see which are our build vars
     if [ -n "$FOX_BUILD_LOG_FILE" -a -f "$FOX_BUILD_LOG_FILE" ]; then
