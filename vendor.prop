@@ -11,6 +11,3 @@ ro.hardware.gatekeeper=mdfpp
 # USB
 vendor.usb.use_ffs_mtp=1
 persist.sys.usb.config=mtp,adb
-
-# Version
-keymaster_ver=4.0
