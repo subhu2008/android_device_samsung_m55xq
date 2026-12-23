@@ -39,10 +39,12 @@ on boot
     start health-hal-2-1
 
 on property:vendor.sys.listeners.registered=true
+    exec u:r:recovery:s0 -- /system/bin/sh -c "resetprop ro.build.version.security_patch 2099-12-31; resetprop ro.vendor.build.security_patch 2099-12-31"
     start vendor.keymint-default
     start vendor.fkeymaster
 
 on property:sys.listeners.registered=true
+    exec u:r:recovery:s0 -- /system/bin/sh -c "resetprop ro.build.version.security_patch 2099-12-31; resetprop ro.vendor.build.security_patch 2099-12-31"
     start vendor.keymint-default
     start vendor.fkeymaster
 

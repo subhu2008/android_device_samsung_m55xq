@@ -130,9 +130,10 @@ BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 1
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 
-# Security patch level (matches UN1CA One UI 8.0 system/vendor SPL)
-PLATFORM_SECURITY_PATCH := 2026-04-05
-VENDOR_SECURITY_PATCH := 2026-04-05
+# Security patch level: must be >= device keyblob patchlevel (20261105) or skeymast rejects with -33.
+# Safe because twrp-12.1 KeyStorage.cpp keeps upgraded keyblobs in /tmp and never overwrites /metadata.
+PLATFORM_SECURITY_PATCH := 2099-12-31
+VENDOR_SECURITY_PATCH := 2099-12-31
 PLATFORM_VERSION := 16.1.0
 
 # Encryption
