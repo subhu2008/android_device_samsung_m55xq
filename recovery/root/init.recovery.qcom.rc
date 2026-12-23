@@ -37,7 +37,18 @@ on init
 
 on boot 
     start health-hal-2-1
+
+on property:vendor.sys.listeners.registered=true
     start vendor.keymint-default
+    start vendor.fkeymaster
+
+on property:sys.listeners.registered=true
+    start vendor.keymint-default
+    start vendor.fkeymaster
+
+on property:twrp.all.users.decrypted=true
+    stop vendor.keymint-default
+    stop vendor.fkeymaster
 
 on property:ro.boot.usbcontroller=*
 #    setprop sys.usb.controller ${ro.boot.usbcontroller}
@@ -49,7 +60,8 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     mkdir /vendor/firmware_mnt
-    mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt
+    wait /dev/block/bootdevice/by-name/apnhlos
+    mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
     
     export ANDROID_ROOT /system_root
 
@@ -66,4 +78,12 @@ service vendor.keymint-default /system/bin/android.hardware.security.keymint-ser
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
     user root
     group root drmrpc
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.fkeymaster /system/bin/vendor.samsung.hardware.security.fkeymaster-service
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    user root
+    group root drmrpc
+    disabled
     seclabel u:r:recovery:s0

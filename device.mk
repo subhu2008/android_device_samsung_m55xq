@@ -8,7 +8,7 @@
 LOCAL_PATH := device/samsung/m55xq
 
 # API levels
-PRODUCT_SHIPPING_API_LEVEL := 30
+PRODUCT_SHIPPING_API_LEVEL := 34
 
 # Dynamic
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
@@ -26,10 +26,12 @@ PRODUCT_PACKAGES += \
 
 # Recovery modules/dependencies
 TARGET_RECOVERY_DEVICE_MODULES += \
-    libandroidicu 
+    libandroidicu \
+    libjsoncpp
 
 RECOVERY_LIBRARY_SOURCE_FILES += \
-    $(TARGET_OUT_SHARED_LIBRARIES)/libandroidicu.so 
+    $(TARGET_OUT_SHARED_LIBRARIES)/libandroidicu.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libjsoncpp.so
 
 PRODUCT_PACKAGES += \
     otapreopt_script \
@@ -53,7 +55,7 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
 # VNDK
-PRODUCT_TARGET_VNDK_VERSION := 34
+PRODUCT_TARGET_VNDK_VERSION := 32
 
 # Enable Fuse Passthrough
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.fuse.passthrough.enable=true
