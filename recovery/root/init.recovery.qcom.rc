@@ -42,15 +42,18 @@ on property:vendor.sys.listeners.registered=true
     exec u:r:recovery:s0 -- /system/bin/sh -c "resetprop ro.build.version.security_patch 2099-12-31; resetprop ro.vendor.build.security_patch 2099-12-31"
     start vendor.keymint-default
     start vendor.fkeymaster
+    start hermesd
 
 on property:sys.listeners.registered=true
     exec u:r:recovery:s0 -- /system/bin/sh -c "resetprop ro.build.version.security_patch 2099-12-31; resetprop ro.vendor.build.security_patch 2099-12-31"
     start vendor.keymint-default
     start vendor.fkeymaster
+    start hermesd
 
 on property:twrp.all.users.decrypted=true
     stop vendor.keymint-default
     stop vendor.fkeymaster
+    stop hermesd
 
 on property:ro.boot.usbcontroller=*
 #    setprop sys.usb.controller ${ro.boot.usbcontroller}
@@ -87,5 +90,13 @@ service vendor.fkeymaster /system/bin/vendor.samsung.hardware.security.fkeymaste
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
     user root
     group root drmrpc
+    disabled
+    seclabel u:r:recovery:s0
+
+service hermesd /system/bin/sh /system/bin/start-hermesd.sh
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    user root
+    group root
+    socket hermes_secnvm stream 660 root root
     disabled
     seclabel u:r:recovery:s0
