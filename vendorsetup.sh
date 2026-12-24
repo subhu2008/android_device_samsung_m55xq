@@ -55,3 +55,34 @@ export FOX_TARGET_DEVICES="m55xq"
         export | grep "TW_" >> $FOX_BUILD_LOG_FILE
     fi
 fi
+
+apply_m55xq_twrp_patches() {
+	local script_dir patch_dir vold_dir patch
+	[ -n "${BASH_SOURCE[0]:-}" ] || return 0
+	script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+	patch_dir="${script_dir}/patches"
+	if [ -n "${ANDROID_BUILD_TOP:-}" ] && [ -d "${ANDROID_BUILD_TOP}/system/vold" ]; then
+		vold_dir="${ANDROID_BUILD_TOP}/system/vold"
+	elif [ -d "system/vold" ]; then
+		vold_dir="system/vold"
+	else
+		return 0
+	fi
+	[ -d "$patch_dir" ] || return 0
+	for patch in "${patch_dir}"/*.patch; do
+		[ -f "$patch" ] || continue
+		if git -C "$vold_dir" apply --reverse --check "$patch" >/dev/null 2>&1; then
+			continue
+		elif git -C "$vold_dir" apply --check "$patch" >/dev/null 2>&1; then
+			if git -C "$vold_dir" apply "$patch"; then
+				echo "m55xq: applied $(basename "$patch") to ${vold_dir}"
+			else
+				echo "m55xq: WARNING: failed to apply $(basename "$patch") to ${vold_dir}" >&2
+			fi
+		else
+			echo "m55xq: WARNING: patch $(basename "$patch") does not apply cleanly to ${vold_dir}" >&2
+		fi
+	done
+}
+
+apply_m55xq_twrp_patches
