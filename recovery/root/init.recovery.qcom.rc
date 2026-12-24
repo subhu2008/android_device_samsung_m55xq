@@ -33,10 +33,9 @@ on init
     setprop prepdecrypt.setpatch true
     setprop prepdecrypt.loglevel 2
     setprop logd.ready true
-    start health-hal-2-1
 
-on boot 
-    start health-hal-2-1
+on property:vendor.twrp.battery.ready=1
+    restart health-hal-2-1
 
 on property:vendor.sys.listeners.registered=true
     exec u:r:recovery:s0 -- /system/bin/sh -c "resetprop ro.build.version.security_patch 2099-12-31; resetprop ro.vendor.build.security_patch 2099-12-31"
@@ -67,6 +66,7 @@ on fs
     mkdir /vendor/firmware_mnt
     wait /dev/block/bootdevice/by-name/apnhlos
     mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
+    start adsp-battery
     
     export ANDROID_ROOT /system_root
 
@@ -98,5 +98,12 @@ service hermesd /system/bin/sh /system/bin/start-hermesd.sh
     user root
     group root
     socket hermes_secnvm stream 660 root root
+    disabled
+    seclabel u:r:recovery:s0
+
+service adsp-battery /system/bin/sh /system/bin/start-adsp-battery.sh
+    user root
+    group root
+    oneshot
     disabled
     seclabel u:r:recovery:s0

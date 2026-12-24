@@ -1,21 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Subham Nayak <81096401+subhu2008@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 07:30:00 +0000
-Subject: [PATCH] FsCrypt: skip per_boot_key generation when storage key generation fails
+Subject: [PATCH] FsCrypt: skip per_boot_key generation in TWRP recovery
 
 Samsung's skeymast TA returns -49 (SECURE_HW_COMMUNICATION_FAILED) on
 the Qualcomm KM_TAG_FBE_ICE tag (16201) when generating an unused
-per_boot_key in TWRP recovery. Downgrade that failure to a warning so
-recovery can continue to DE/CE decryption.
+per_boot_key in TWRP recovery, retrying 10 times (~5s delay) before
+failing. Skip per_boot_key generation immediately when ro.twrp.boot is
+true, and keep a warning fallback if generation fails otherwise.
 ---
 diff --git a/FsCrypt.cpp b/FsCrypt.cpp
-index 7505e56..82134e9 100644
+index 7505e56..28efa19 100644
 --- a/FsCrypt.cpp
 +++ b/FsCrypt.cpp
-@@ -487,13 +487,17 @@ install:
+@@ -486,14 +486,24 @@ install:
+     if (!android::vold::writeStringToFile(device_policy.key_raw_ref, ref_filename)) return false;
      LOG(INFO) << "Wrote system DE key reference to:" << ref_filename;
  
-     KeyBuffer per_boot_key;
+-    KeyBuffer per_boot_key;
 -    if (!generateStorageKey(makeGen(options), &per_boot_key)) return false;
 -    EncryptionPolicy per_boot_policy;
 -    if (!install_storage_key(DATA_MNT_POINT, options, per_boot_key, &per_boot_policy)) return false;
@@ -23,16 +25,23 @@ index 7505e56..82134e9 100644
 -    if (!android::vold::writeStringToFile(per_boot_policy.key_raw_ref, per_boot_ref_filename))
 -        return false;
 -    LOG(INFO) << "Wrote per boot key reference to:" << per_boot_ref_filename;
-+    if (generateStorageKey(makeGen(options), &per_boot_key)) {
-+        EncryptionPolicy per_boot_policy;
-+        if (!install_storage_key(DATA_MNT_POINT, options, per_boot_key, &per_boot_policy))
-+            return false;
-+        std::string per_boot_ref_filename = std::string("/data") + fscrypt_key_per_boot_ref;
-+        if (!android::vold::writeStringToFile(per_boot_policy.key_raw_ref, per_boot_ref_filename))
-+            return false;
-+        LOG(INFO) << "Wrote per boot key reference to:" << per_boot_ref_filename;
++    if (android::base::GetBoolProperty("ro.twrp.boot", false)) {
++        LOG(INFO) << "Skipping per_boot_key generation in TWRP recovery";
 +    } else {
-+        LOG(WARNING) << "Skipping per_boot_key generation (not required for recovery decrypt)";
++        KeyBuffer per_boot_key;
++        if (generateStorageKey(makeGen(options), &per_boot_key)) {
++            EncryptionPolicy per_boot_policy;
++            if (!install_storage_key(DATA_MNT_POINT, options, per_boot_key, &per_boot_policy))
++                return false;
++            std::string per_boot_ref_filename = std::string("/data") + fscrypt_key_per_boot_ref;
++            if (!android::vold::writeStringToFile(per_boot_policy.key_raw_ref,
++                                                  per_boot_ref_filename))
++                return false;
++            LOG(INFO) << "Wrote per boot key reference to:" << per_boot_ref_filename;
++        } else {
++            LOG(WARNING)
++                << "Skipping per_boot_key generation (not required for recovery decrypt)";
++        }
 +    }
  
      return true;
