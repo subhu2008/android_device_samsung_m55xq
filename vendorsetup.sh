@@ -57,31 +57,36 @@ export FOX_TARGET_DEVICES="m55xq"
 fi
 
 apply_m55xq_twrp_patches() {
-	local script_dir patch_dir vold_dir patch
+	local script_dir patch_root target_rel target_dir patch_dir patch root_dir
 	[ -n "${BASH_SOURCE[0]:-}" ] || return 0
 	script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-	patch_dir="${script_dir}/patches"
+	patch_root="${script_dir}/patches"
+	[ -d "$patch_root" ] || return 0
 	if [ -n "${ANDROID_BUILD_TOP:-}" ] && [ -d "${ANDROID_BUILD_TOP}/system/vold" ]; then
-		vold_dir="${ANDROID_BUILD_TOP}/system/vold"
-	elif [ -d "system/vold" ]; then
-		vold_dir="system/vold"
+		root_dir="${ANDROID_BUILD_TOP}"
+	elif [ -d "system/vold" ] || [ -d "bootable/recovery" ]; then
+		root_dir="."
 	else
 		return 0
 	fi
-	[ -d "$patch_dir" ] || return 0
-	for patch in "${patch_dir}"/*.patch; do
-		[ -f "$patch" ] || continue
-		if git -C "$vold_dir" apply --reverse --check "$patch" >/dev/null 2>&1; then
-			continue
-		elif git -C "$vold_dir" apply --check "$patch" >/dev/null 2>&1; then
-			if git -C "$vold_dir" apply "$patch"; then
-				echo "m55xq: applied $(basename "$patch") to ${vold_dir}"
+	for target_rel in system/vold bootable/recovery; do
+		patch_dir="${patch_root}/${target_rel//\//_}"
+		target_dir="${root_dir}/${target_rel}"
+		[ -d "$patch_dir" ] && [ -d "$target_dir" ] || continue
+		for patch in "${patch_dir}"/*.patch; do
+			[ -f "$patch" ] || continue
+			if git -C "$target_dir" apply --reverse --check "$patch" >/dev/null 2>&1; then
+				continue
+			elif git -C "$target_dir" apply --check "$patch" >/dev/null 2>&1; then
+				if git -C "$target_dir" apply "$patch"; then
+					echo "m55xq: applied $(basename "$patch") to ${target_dir}"
+				else
+					echo "m55xq: WARNING: failed to apply $(basename "$patch") to ${target_dir}" >&2
+				fi
 			else
-				echo "m55xq: WARNING: failed to apply $(basename "$patch") to ${vold_dir}" >&2
+				echo "m55xq: WARNING: patch $(basename "$patch") does not apply cleanly to ${target_dir}" >&2
 			fi
-		else
-			echo "m55xq: WARNING: patch $(basename "$patch") does not apply cleanly to ${vold_dir}" >&2
-		fi
+		done
 	done
 }
 

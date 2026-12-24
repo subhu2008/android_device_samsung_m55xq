@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Subham Nayak <81096401+subhu2008@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 11:00:00 +0000
+Subject: [PATCH] partition: skip /data folder size scan while still encrypted
+
+In FBE recovery, Update_Size() already computes /data Size/Used/Free
+via statfs() in <1ms, then calls backup_exclusions.Get_Folder_Size()
+which recursively walks every file in /data before the decrypt prompt
+appears (adding 50s+ to TWRP splash on large userdata). Defer the
+recursive scan until after decryption.
+---
+diff --git a/partition.cpp b/partition.cpp
+index 184cb16..fc6427a 100644
+--- a/partition.cpp
++++ b/partition.cpp
+@@ -3097,7 +3097,9 @@ bool TWPartition::Update_Size(bool Display_Error) {
+ 	}
+ 
+ 	if (Has_Data_Media) {
+-		if (Mount(Display_Error)) {
++		if (Is_Encrypted && !Is_Decrypted) {
++			LOGINFO("Skipping data folder size scan while encrypted.\n");
++		} else if (Mount(Display_Error)) {
+ 			Used = backup_exclusions.Get_Folder_Size(Mount_Point);
+ 			Backup_Size = Used;
+ 			int bak = (int)(Used / 1048576LLU);
