@@ -56,8 +56,11 @@ on property:twrp.all.users.decrypted=true
 
 on property:ro.boot.usbcontroller=*
 #    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    # Unlock Samsung usb_notify_layer (secure_lock defaults to 3 and hangs
+    # reserve_state_check indefinitely without Android userspace).
+    wait /sys/class/usb_notify/usb_control/usb_sl 5
+    write /sys/class/usb_notify/usb_control/usb_sl SUNNY_WORK_MODE
     wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
-    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
     wait /sys/class/udc/${ro.boot.usbcontroller} 1
 
 on fs
