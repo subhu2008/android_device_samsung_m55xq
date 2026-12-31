@@ -166,7 +166,6 @@ TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery/capacity"
 
 # Samsung
 TW_NO_REBOOT_BOOTLOADER := true
-TW_USE_SAMSUNG_HAPTICS := true
 TW_INCLUDE_FASTBOOTD := true
 TW_HAS_DOWNLOAD_MODE := true
 

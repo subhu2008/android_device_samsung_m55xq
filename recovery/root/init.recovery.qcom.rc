@@ -34,6 +34,14 @@ on init
     setprop prepdecrypt.loglevel 2
     setprop logd.ready true
 
+on boot
+    # leds-qpnp-vibrator-ldo has no DT default trigger; TWRP writes duration +
+    # activate=1 only, so state must be set to 1 (LED_FULL) to avoid inversion.
+    wait /sys/class/leds/vibrator/trigger 5
+    write /sys/class/leds/vibrator/trigger transient
+    wait /sys/class/leds/vibrator/state 5
+    write /sys/class/leds/vibrator/state 1
+
 on property:vendor.twrp.battery.ready=1
     restart health-hal-2-1
 
@@ -67,8 +75,12 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     mkdir /vendor/firmware_mnt
+    mkdir /firmware
     wait /dev/block/bootdevice/by-name/apnhlos
     mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
+    # Keep a private firmware mount that TWRP cannot hide by mounting /vendor.
+    mount vfat /dev/block/bootdevice/by-name/apnhlos /firmware ro
+    write /sys/module/firmware_class/parameters/path /firmware/image
     start adsp-battery
     
     export ANDROID_ROOT /system_root
